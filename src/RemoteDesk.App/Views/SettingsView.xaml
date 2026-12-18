@@ -1,0 +1,159 @@
+<UserControl x:Class="RemoteDesk.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,22,28,28" MaxWidth="860" HorizontalAlignment="Left">
+
+            <!-- Save Notification -->
+            <Border Margin="0,0,0,16"
+                    CornerRadius="10"
+                    Padding="14,10"
+                    Visibility="{Binding SaveMessage, Converter={StaticResource NonEmptyStringToVisibilityConverter}}">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="{StaticResource StatusOnlineBgBrush}" />
+                        <Setter Property="BorderBrush" Value="{StaticResource StatusOnlineBrush}" />
+                        <Setter Property="BorderThickness" Value="1" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsSaveError}" Value="True">
+                                <Setter Property="Background" Value="{StaticResource StatusDangerBgBrush}" />
+                                <Setter Property="BorderBrush" Value="{StaticResource StatusDangerBrush}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding SaveMessage}" FontSize="13" TextWrapping="Wrap" />
+            </Border>
+
+            <!-- Identity & Network Ports -->
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,18">
+                <StackPanel>
+                    <TextBlock Text="Identitas &amp; Port Jaringan LAN" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,14" />
+
+                    <TextBlock Text="Nama Perangkat di Jaringan LAN" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,6" />
+                    <TextBox Text="{Binding DeviceName, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource ModernTextBoxStyle}"
+                             Height="38"
+                             Margin="0,0,0,16" />
+
+                    <UniformGrid Columns="3">
+                        <StackPanel Margin="0,0,10,0">
+                            <TextBlock Text="UDP Discovery Port" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,6" />
+                            <TextBox Text="{Binding UdpDiscoveryPort, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource ModernTextBoxStyle}"
+                                     Height="38" />
+                        </StackPanel>
+
+                        <StackPanel Margin="5,0,5,0">
+                            <TextBlock Text="TCP Control (TLS 1.3) Port" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,6" />
+                            <TextBox Text="{Binding TcpControlPort, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource ModernTextBoxStyle}"
+                                     Height="38" />
+                        </StackPanel>
+
+                        <StackPanel Margin="10,0,0,0">
+                            <TextBlock Text="TCP File Transfer Port" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,6" />
+                            <TextBox Text="{Binding TcpFileTransferPort, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource ModernTextBoxStyle}"
+                                     Height="38" />
+                        </StackPanel>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+
+            <!-- Security, TLS 1.3 Identity & Unattended Access -->
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,18">
+                <StackPanel>
+                    <TextBlock Text="Keamanan, Enkripsi TLS 1.3 &amp; Kebijakan Host" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,12" />
+
+                    <Border Background="#0B1424" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="Fingerprint Sertifikat TLS Perangkat Ini (SHA-256 TOFU Identity):" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" />
+                            <TextBlock Text="{Binding CertificateFingerprint}" Foreground="{StaticResource StatusOnlineBrush}" FontFamily="Consolas" FontSize="11.5" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <CheckBox Content="Wajibkan persetujuan pengguna Host (Popup Interaktif) sebelum sesi remote dimulai"
+                              IsChecked="{Binding RequireHostApproval}"
+                              Style="{StaticResource ModernCheckBoxStyle}"
+                              Margin="0,0,0,10" />
+
+                    <CheckBox Content="Aktifkan layanan Host secara otomatis saat aplikasi dibuka"
+                              IsChecked="{Binding StartHostOnLaunch}"
+                              Style="{StaticResource ModernCheckBoxStyle}"
+                              Margin="0,0,0,10" />
+
+                    <CheckBox Content="Izinkan sinkronisasi clipboard teks saat sesi remote berlangsung"
+                              IsChecked="{Binding EnableClipboardSync}"
+                              Style="{StaticResource ModernCheckBoxStyle}"
+                              Margin="0,0,0,14" />
+
+                    <!-- Optional Unattended Access Box -->
+                    <Border Background="#0D182C" BorderBrush="#253C63" BorderThickness="1" CornerRadius="10" Padding="14">
+                        <StackPanel>
+                            <CheckBox Content="Aktifkan Unattended Access (Opsional — memerlukan konfigurasi password administrator)"
+                                      IsChecked="{Binding EnableUnattendedAccess}"
+                                      Style="{StaticResource ModernCheckBoxStyle}"
+                                      Margin="0,0,0,8" />
+
+                            <TextBlock Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,10">
+                                <Run Text="Status Password Unattended: " />
+                                <Run Text="{Binding UnattendedPasswordStatusText, Mode=OneWay}" Foreground="{StaticResource AccentSkyBrush}" FontWeight="SemiBold" />
+                            </TextBlock>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Password Baru (min. 8 karakter)" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" Margin="0,0,0,4" />
+                                    <PasswordBox x:Name="NewPasswordBox" Height="36" Background="{StaticResource BgInputBrush}" Foreground="{StaticResource TextPrimaryBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" Padding="10,7" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Konfirmasi Password" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" Margin="0,0,0,4" />
+                                    <PasswordBox x:Name="ConfirmPasswordBox" Height="36" Background="{StaticResource BgInputBrush}" Foreground="{StaticResource TextPrimaryBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" Padding="10,7" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Bottom">
+                                    <Button Content="Setel Password"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            Click="SetUnattendedPasswordButton_Click"
+                                            Height="36"
+                                            Margin="0,0,6,0" />
+                                    <Button Content="Hapus"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            Command="{Binding ClearUnattendedPasswordCommand}"
+                                            Height="36" />
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- Local Storage Info -->
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,20">
+                <StackPanel>
+                    <TextBlock Text="Penyimpanan Lokal &amp; Logging (100% Offline)" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,12" />
+                    <TextBlock Text="Database SQLite:" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                    <TextBlock Text="{Binding DatabasePath}" Foreground="{StaticResource AccentSkyBrush}" FontSize="12.5" TextWrapping="Wrap" Margin="0,2,0,10" />
+                    <TextBlock Text="Direktori Log Serilog:" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                    <TextBlock Text="{Binding LogDirectory}" Foreground="{StaticResource AccentSkyBrush}" FontSize="12.5" TextWrapping="Wrap" Margin="0,2,0,0" />
+                </StackPanel>
+            </Border>
+
+            <Button Content="Simpan Pengaturan"
+                    Style="{StaticResource PrimaryButtonStyle}"
+                    Command="{Binding SaveCommand}"
+                    HorizontalAlignment="Left"
+                    Padding="24,11" />
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

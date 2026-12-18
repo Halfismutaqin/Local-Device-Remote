@@ -1,0 +1,582 @@
+<UserControl x:Class="RemoteDesk.App.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="760"
+             d:DesignWidth="1040">
+
+    <UserControl.Triggers>
+        <EventTrigger RoutedEvent="Loaded">
+            <BeginStoryboard>
+                <Storyboard>
+                    <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                     From="0" To="1" Duration="0:0:0.18" />
+                </Storyboard>
+            </BeginStoryboard>
+        </EventTrigger>
+    </UserControl.Triggers>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="28,22,28,28">
+
+            <!-- Feedback Notification Banner -->
+            <Border Margin="0,0,0,18"
+                    CornerRadius="10"
+                    Padding="14,11"
+                    Visibility="{Binding FeedbackMessage, Converter={StaticResource NonEmptyStringToVisibilityConverter}}">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="{StaticResource AccentSoftBlueBrush}" />
+                        <Setter Property="BorderBrush" Value="{StaticResource AccentBlueBrush}" />
+                        <Setter Property="BorderThickness" Value="1" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsFeedbackError}" Value="True">
+                                <Setter Property="Background" Value="{StaticResource StatusDangerBgBrush}" />
+                                <Setter Property="BorderBrush" Value="{StaticResource StatusDangerBrush}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding FeedbackMessage}"
+                               TextWrapping="Wrap"
+                               VerticalAlignment="Center"
+                               FontSize="13" />
+                    <Button Grid.Column="1"
+                            Content="✕"
+                            Style="{StaticResource IconButtonStyle}"
+                            Command="{Binding ClearFeedbackCommand}"
+                            Margin="12,0,0,0"
+                            ToolTip="Tutup pemberitahuan" />
+                </Grid>
+            </Border>
+
+            <!-- Hero Quick Connect & Local Workstation Card -->
+            <Border Background="{StaticResource HeroCardGradientBrush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="1"
+                    CornerRadius="14"
+                    Padding="24"
+                    Margin="0,0,0,20">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.45*" />
+                        <ColumnDefinition Width="24" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left: Quick Direct LAN Connect -->
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                        <TextBlock Text="KONEKSI CEPAT LAN"
+                                   Foreground="{StaticResource AccentSkyBrush}"
+                                   FontSize="11"
+                                   FontWeight="SemiBold" />
+                        <TextBlock Text="Remote Komputer Lokal dengan IP"
+                                   FontSize="20"
+                                   FontWeight="SemiBold"
+                                   Margin="0,4,0,6" />
+                        <TextBlock Text="Masukkan alamat IPv4 lokal rekan kerja di jaringan LAN perusahaan (contoh: 192.168.1.11 atau 192.168.1.11:49153)."
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   FontSize="12.5"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,0,16" />
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <Grid Grid.Column="0">
+                                <TextBox Text="{Binding TargetIpInput, UpdateSourceTrigger=PropertyChanged}"
+                                         Style="{StaticResource ModernTextBoxStyle}"
+                                         Height="44"
+                                         Padding="14,0">
+                                    <TextBox.InputBindings>
+                                        <KeyBinding Key="Return" Command="{Binding ConnectToTargetCommand}" />
+                                    </TextBox.InputBindings>
+                                </TextBox>
+                                <TextBlock Text="Contoh: 192.168.1.11"
+                                           Foreground="{StaticResource TextMutedBrush}"
+                                           FontSize="13.5"
+                                           Margin="16,0,0,0"
+                                           VerticalAlignment="Center"
+                                           IsHitTestVisible="False">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding TargetIpInput}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+
+                            <Button Grid.Column="2"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Command="{Binding ConnectToTargetCommand}"
+                                    Height="44"
+                                    Padding="22,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconConnect}"
+                                          Fill="White"
+                                          Width="16"
+                                          Height="16"
+                                          Stretch="Uniform"
+                                          Margin="0,0,8,0"
+                                          VerticalAlignment="Center" />
+                                    <TextBlock Text="Connect" Foreground="White" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+
+                        <!-- Optional Unattended Access Password -->
+                        <StackPanel Margin="0,10,0,0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Password Unattended (opsional):"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           FontSize="12"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,10,0" />
+                                <PasswordBox x:Name="QuickConnectPasswordBox"
+                                             Width="220"
+                                             Height="32"
+                                             Background="{StaticResource BgInputBrush}"
+                                             Foreground="{StaticResource TextPrimaryBrush}"
+                                             BorderBrush="{StaticResource BorderSubtleBrush}"
+                                             Padding="10,5"
+                                             PasswordChanged="QuickConnectPasswordBox_PasswordChanged"
+                                             KeyDown="QuickConnectPasswordBox_KeyDown"
+                                             ToolTip="Kosongkan untuk meminta persetujuan interaktif di layar Host" />
+                            </StackPanel>
+                            <TextBlock Text="Kosongkan kolom password untuk meminta persetujuan interaktif di layar Host."
+                                       Foreground="{StaticResource TextMutedBrush}"
+                                       FontSize="11.5"
+                                       TextWrapping="Wrap"
+                                       Margin="0,4,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Right: This PC / Local Host Identity -->
+                    <Border Grid.Column="2"
+                            Background="#0C1628"
+                            BorderBrush="#243B63"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="18">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Ellipse Width="9"
+                                             Height="9"
+                                             Fill="{Binding HostState, Converter={StaticResource HostStateToBrushConverter}}"
+                                             Margin="0,0,8,0" />
+                                    <TextBlock Text="PERANGKAT INI (HOST)"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               FontSize="11"
+                                               FontWeight="SemiBold" />
+                                </StackPanel>
+                                <Button Grid.Column="1"
+                                        Style="{StaticResource IconButtonStyle}"
+                                        Command="{Binding CopyLocalAddressCommand}"
+                                        ToolTip="Salin IP lokal">
+                                    <Path Data="{StaticResource IconCopy}"
+                                          Fill="{StaticResource AccentSkyBrush}"
+                                          Width="15"
+                                          Height="15"
+                                          Stretch="Uniform" />
+                                </Button>
+                            </Grid>
+
+                            <TextBlock Text="{Binding LocalIpAddress}"
+                                       FontSize="22"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource AccentSkyBrush}" />
+                            <TextBlock Margin="0,3,0,12" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}">
+                                <Run Text="{Binding LocalMachineName, Mode=OneWay}" />
+                                <Run Text="  •  Port " />
+                                <Run Text="{Binding ControlPort, Mode=OneWay}" />
+                            </TextBlock>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding HostStatusText}"
+                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                           FontSize="12"
+                                           VerticalAlignment="Center" />
+                                <Button Grid.Column="1"
+                                        Content="{Binding HostToggleButtonLabel}"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Command="{Binding ToggleHostStateCommand}"
+                                        Padding="12,6"
+                                        FontSize="12" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- 4 Responsive KPI Cards -->
+            <UniformGrid Columns="4" Margin="0,0,0,22">
+                <!-- Online Computers -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,12,0">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <TextBlock Text="Komputer Online" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" />
+                            <Ellipse Width="10" Height="10" Fill="{StaticResource StatusOnlineBrush}" HorizontalAlignment="Right" />
+                        </Grid>
+                        <TextBlock Text="{Binding OnlineDevicesCount}" FontSize="28" FontWeight="Bold" />
+                        <TextBlock Text="Terdeteksi aktif di LAN" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Active Connections -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="4,0,8,0">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <TextBlock Text="Koneksi Aktif" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" />
+                            <Path Data="{StaticResource IconRemoteSessions}"
+                                  Fill="{StaticResource AccentSkyBrush}"
+                                  Width="16" Height="16" Stretch="Uniform"
+                                  HorizontalAlignment="Right" />
+                        </Grid>
+                        <TextBlock Text="{Binding ActiveConnectionsCount}" FontSize="28" FontWeight="Bold" />
+                        <TextBlock Text="Viewer &amp; Host berlangsung" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Saved & Favorite Devices -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="8,0,4,0">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <TextBlock Text="Perangkat Tersimpan" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" />
+                            <Path Data="{StaticResource IconStarFilled}"
+                                  Fill="{StaticResource StatusWarningBrush}"
+                                  Width="15" Height="15" Stretch="Uniform"
+                                  HorizontalAlignment="Right" />
+                        </Grid>
+                        <TextBlock Text="{Binding SavedDevicesCount}" FontSize="28" FontWeight="Bold" />
+                        <TextBlock Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" Margin="0,4,0,0">
+                            <Run Text="{Binding FavoriteDevicesCount, Mode=OneWay}" />
+                            <Run Text=" ditandai favorit" />
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <!-- Security Mode -->
+                <Border Style="{StaticResource CardBorderStyle}" Margin="12,0,0,0">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <TextBlock Text="Keamanan LAN" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" />
+                            <Path Data="{StaticResource IconShield}"
+                                  Fill="{StaticResource StatusOnlineBrush}"
+                                  Width="15" Height="15" Stretch="Uniform"
+                                  HorizontalAlignment="Right" />
+                        </Grid>
+                        <TextBlock Text="P2P Intranet" FontSize="22" FontWeight="Bold" Margin="0,4,0,2" />
+                        <TextBlock Text="Tanpa server cloud / internet" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Devices Table Card -->
+            <Border Style="{StaticResource CardBorderStyle}" Padding="0">
+                <StackPanel>
+                    <!-- Table Toolbar -->
+                    <Grid Margin="20,18,20,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Daftar Perangkat Jaringan LAN"
+                                           FontSize="16"
+                                           FontWeight="SemiBold" />
+                                <Border Background="#0C172B"
+                                        BorderBrush="{StaticResource BorderSubtleBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="12"
+                                        Padding="9,3"
+                                        Margin="12,0,0,0"
+                                        VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Ellipse Width="7" Height="7" Margin="0,0,6,0">
+                                            <Ellipse.Style>
+                                                <Style TargetType="Ellipse">
+                                                    <Setter Property="Fill" Value="{StaticResource StatusOfflineBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsDiscoveryActive}" Value="True">
+                                                            <Setter Property="Fill" Value="{StaticResource StatusOnlineBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Ellipse.Style>
+                                        </Ellipse>
+                                        <TextBlock Text="{Binding DiscoveryStatusText}"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                                   FontSize="11" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Text="Perangkat online terdeteksi otomatis via UDP Broadcast LAN beserta daftar manual &amp; favorit."
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       FontSize="12"
+                                       Margin="0,3,0,0" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <!-- Search Box -->
+                            <Grid Width="210" Margin="0,0,10,0">
+                                <TextBox Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                                         Style="{StaticResource ModernTextBoxStyle}"
+                                         Height="36"
+                                         Padding="32,0,10,0"
+                                         FontSize="12.5" />
+                                <Path Data="{StaticResource IconSearch}"
+                                      Fill="{StaticResource TextMutedBrush}"
+                                      Width="14" Height="14" Stretch="Uniform"
+                                      HorizontalAlignment="Left"
+                                      Margin="11,0,0,0"
+                                      IsHitTestVisible="False" />
+                                <TextBlock Text="Cari nama atau IP..."
+                                           Foreground="{StaticResource TextMutedBrush}"
+                                           FontSize="12.5"
+                                           Margin="34,0,0,0"
+                                           VerticalAlignment="Center"
+                                           IsHitTestVisible="False">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding SearchQuery}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+
+                            <CheckBox Content="Favorit"
+                                      IsChecked="{Binding ShowFavoritesOnly}"
+                                      Style="{StaticResource ModernCheckBoxStyle}"
+                                      Margin="0,0,12,0" />
+
+                            <Button Style="{StaticResource SecondaryButtonStyle}"
+                                    Command="{Binding RefreshDevicesCommand}"
+                                    Margin="0,0,8,0"
+                                    ToolTip="Kirim UDP Discovery probe ke jaringan LAN">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconRefresh}"
+                                          Fill="{StaticResource TextPrimaryBrush}"
+                                          Width="14" Height="14" Stretch="Uniform"
+                                          Margin="0,0,6,0" />
+                                    <TextBlock Text="Scan LAN" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Style="{StaticResource SecondaryButtonStyle}"
+                                    Command="{Binding DataContext.OpenIpScannerCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    Margin="0,0,8,0"
+                                    ToolTip="Pindai seluruh IP komputer yang aktif dalam 1 subnet jaringan LAN">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconSearch}"
+                                          Fill="{StaticResource AccentSkyBrush}"
+                                          Width="14" Height="14" Stretch="Uniform"
+                                          Margin="0,0,6,0" />
+                                    <TextBlock Text="Scan IP Jaringan" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Style="{StaticResource PrimaryButtonStyle}"
+                                    Command="{Binding ToggleAddDevicePanelCommand}"
+                                    Padding="14,8">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconPlus}"
+                                          Fill="White"
+                                          Width="14" Height="14" Stretch="Uniform"
+                                          Margin="0,0,6,0" />
+                                    <TextBlock Text="Tambah Manual" Foreground="White" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Inline Add Manual Device Drawer -->
+                    <Border Background="#0E182B"
+                            BorderBrush="#223557"
+                            BorderThickness="0,1,0,1"
+                            Padding="20,14"
+                            Visibility="{Binding IsAddDevicePanelOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Nama Komputer" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" Margin="0,0,0,5" />
+                                <TextBox Text="{Binding NewDeviceName, UpdateSourceTrigger=PropertyChanged}"
+                                         Style="{StaticResource ModernTextBoxStyle}"
+                                         Height="36"
+                                         FontSize="12.5" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Alamat IP Lokal (atau IP:Port)" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" Margin="0,0,0,5" />
+                                <TextBox Text="{Binding NewDeviceIp, UpdateSourceTrigger=PropertyChanged}"
+                                         Style="{StaticResource ModernTextBoxStyle}"
+                                         Height="36"
+                                         FontSize="12.5">
+                                    <TextBox.InputBindings>
+                                        <KeyBinding Key="Return" Command="{Binding AddManualDeviceCommand}" />
+                                    </TextBox.InputBindings>
+                                </TextBox>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Bottom">
+                                <Button Content="Simpan ke SQLite"
+                                        Style="{StaticResource PrimaryButtonStyle}"
+                                        Command="{Binding AddManualDeviceCommand}"
+                                        Height="36"
+                                        Padding="16,0"
+                                        Margin="0,0,8,0" />
+                                <Button Content="Batal"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Command="{Binding ToggleAddDevicePanelCommand}"
+                                        Height="36"
+                                        Padding="14,0" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Devices DataGrid -->
+                    <DataGrid ItemsSource="{Binding FilteredDevices}"
+                              Style="{StaticResource EnterpriseDataGridStyle}"
+                              Visibility="{Binding HasNoDevices, Converter={StaticResource InverseBoolToVisibilityConverter}}">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="STATUS" Width="120">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Ellipse Width="9"
+                                                     Height="9"
+                                                     Fill="{Binding Status, Converter={StaticResource DeviceStatusToBrushConverter}}"
+                                                     Margin="0,0,8,0" />
+                                            <TextBlock Text="{Binding Status, Converter={StaticResource DeviceStatusToLabelConverter}}"
+                                                       FontSize="12.5" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTemplateColumn Header="NAMA PERANGKAT" Width="1.4*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding DeviceName}" FontWeight="SemiBold" FontSize="13" />
+                                            <TextBlock Text="{Binding OsVersion}" Foreground="{StaticResource TextMutedBrush}" FontSize="11" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTextColumn Header="IP ADDRESS" Binding="{Binding EndpointDisplay}" Width="1.1*" />
+                            <DataGridTextColumn Header="LATENCY" Binding="{Binding LatencyDisplay}" Width="85" />
+                            <DataGridTextColumn Header="TERAKHIR TERLIHAT" Binding="{Binding LastSeenLocalDisplay}" Width="*" />
+
+                            <DataGridTemplateColumn Header="AKSI" Width="195">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <Button Style="{StaticResource IconButtonStyle}"
+                                                    Command="{Binding DataContext.ToggleFavoriteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    ToolTip="Tandai favorit"
+                                                    Margin="0,0,4,0">
+                                                <Path Width="15" Height="15" Stretch="Uniform">
+                                                    <Path.Style>
+                                                        <Style TargetType="Path">
+                                                            <Setter Property="Data" Value="{StaticResource IconStarOutline}" />
+                                                            <Setter Property="Fill" Value="{StaticResource TextMutedBrush}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsFavorite}" Value="True">
+                                                                    <Setter Property="Data" Value="{StaticResource IconStarFilled}" />
+                                                                    <Setter Property="Fill" Value="{StaticResource StatusWarningBrush}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Path.Style>
+                                                </Path>
+                                            </Button>
+
+                                            <Button Content="Connect"
+                                                    Style="{StaticResource PrimaryButtonStyle}"
+                                                    Command="{Binding DataContext.ConnectToDeviceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    Padding="12,5"
+                                                    FontSize="12"
+                                                    Margin="0,0,4,0" />
+
+                                            <Button Style="{StaticResource IconButtonStyle}"
+                                                    Command="{Binding DataContext.DeleteDeviceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    ToolTip="Hapus perangkat">
+                                                <Path Data="{StaticResource IconTrash}"
+                                                      Fill="{StaticResource TextMutedBrush}"
+                                                      Width="14" Height="14" Stretch="Uniform" />
+                                            </Button>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Empty State -->
+                    <StackPanel Margin="24,42"
+                                HorizontalAlignment="Center"
+                                Visibility="{Binding HasNoDevices, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <Path Data="{StaticResource IconLan}"
+                              Fill="{StaticResource TextMutedBrush}"
+                              Width="36" Height="36" Stretch="Uniform"
+                              HorizontalAlignment="Center"
+                              Margin="0,0,0,12" />
+                        <TextBlock Text="Belum ada perangkat yang terdaftar"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Text="Klik 'Scan LAN' untuk mendeteksi komputer lain yang menjalankan LDR (Local Device Remote), atau klik 'Tambah Manual'."
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   FontSize="12.5"
+                                   TextAlignment="Center"
+                                   Margin="0,6,0,0" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

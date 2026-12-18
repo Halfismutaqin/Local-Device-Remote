@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <TargetFramework>$(RemoteDeskWindowsTfm)</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>RemoteDesk.Installer</RootNamespace>
+    <AssemblyName>RemoteDesk.Installer</AssemblyName>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(RemoteDeskWindowsTfm)</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>RemoteDesk.Tests</RootNamespace>
+    <AssemblyName>RemoteDesk.Tests</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\RemoteDesk.Core\RemoteDesk.Core.csproj" />
+    <ProjectReference Include="..\..\src\RemoteDesk.Data\RemoteDesk.Data.csproj" />
+    <ProjectReference Include="..\..\src\RemoteDesk.Network\RemoteDesk.Network.csproj" />
+    <ProjectReference Include="..\..\src\RemoteDesk.Host\RemoteDesk.Host.csproj" />
+    <ProjectReference Include="..\..\src\RemoteDesk.Viewer\RemoteDesk.Viewer.csproj" />
+    <ProjectReference Include="..\..\src\RemoteDesk.App\RemoteDesk.App.csproj" />
+    <ProjectReference Include="..\..\installer\RemoteDesk.Installer\RemoteDesk.Installer.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="coverlet.collector">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+</Project>

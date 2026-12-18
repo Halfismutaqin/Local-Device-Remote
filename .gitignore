@@ -1,0 +1,31 @@
+## Visual Studio / .NET
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+TestResults/
+coverage/
+publish/
+dist/
+installer/RemoteDesk.Installer/EmbeddedPayload/*.zip
+
+## Runtime / Local Data & Secrets
+*.db
+*.db-wal
+*.db-shm
+logs/
+*.log
+*.pfx
+*.p12
+*.key
+*.pem
+*.dmp
+*.lic
+
+## OS
+Thumbs.db
+desktop.ini
+.DS_Store

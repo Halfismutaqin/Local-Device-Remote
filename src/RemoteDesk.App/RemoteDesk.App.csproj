@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>$(RemoteDeskWindowsTfm)</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>RemoteDesk.App</RootNamespace>
+    <AssemblyName>LDR</AssemblyName>
+    <ApplicationTitle>LDR (Local Device Remote)</ApplicationTitle>
+    <ApplicationIcon>Assets\ldr.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <SatelliteResourceLanguages>en;id</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\RemoteDesk.Core\RemoteDesk.Core.csproj" />
+    <ProjectReference Include="..\RemoteDesk.Data\RemoteDesk.Data.csproj" />
+    <ProjectReference Include="..\RemoteDesk.Network\RemoteDesk.Network.csproj" />
+    <ProjectReference Include="..\RemoteDesk.Host\RemoteDesk.Host.csproj" />
+    <ProjectReference Include="..\RemoteDesk.Viewer\RemoteDesk.Viewer.csproj" />
+    <ProjectReference Include="..\..\installer\RemoteDesk.Installer\RemoteDesk.Installer.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="Serilog.Extensions.Hosting" />
+    <PackageReference Include="Serilog.Extensions.Logging" />
+    <PackageReference Include="Serilog.Sinks.Debug" />
+    <PackageReference Include="Serilog.Sinks.File" />
+  </ItemGroup>
+</Project>

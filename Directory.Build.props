@@ -1,0 +1,18 @@
+<Project>
+  <PropertyGroup>
+    <Company>LDR (Local Device Remote)</Company>
+    <Product>LDR (Local Device Remote)</Product>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Authors>LDR Team</Authors>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <!-- Centralized TFMs: upgrade to net10.0 / net10.0-windows10.0.19041.0 once .NET 10 SDK is installed -->
+    <RemoteDeskCoreTfm>net8.0</RemoteDeskCoreTfm>
+    <RemoteDeskWindowsTfm>net8.0-windows10.0.19041.0</RemoteDeskWindowsTfm>
+  </PropertyGroup>
+</Project>

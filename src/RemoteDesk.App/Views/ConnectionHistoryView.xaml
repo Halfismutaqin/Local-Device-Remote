@@ -1,0 +1,145 @@
+<UserControl x:Class="RemoteDesk.App.Views.ConnectionHistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,22,28,28">
+
+            <!-- Status Banner -->
+            <Border Margin="0,0,0,16"
+                    CornerRadius="10"
+                    Padding="14,10"
+                    Background="{StaticResource AccentSoftBlueBrush}"
+                    BorderBrush="{StaticResource AccentBlueBrush}"
+                    BorderThickness="1"
+                    Visibility="{Binding StatusMessage, Converter={StaticResource NonEmptyStringToVisibilityConverter}}">
+                <TextBlock Text="{Binding StatusMessage}" FontSize="13" TextWrapping="Wrap" />
+            </Border>
+
+            <!-- 4 KPI Summary Cards -->
+            <UniformGrid Columns="4" Margin="0,0,0,20">
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,12,0">
+                    <StackPanel>
+                        <TextBlock Text="Total Sesi" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                        <TextBlock Text="{Binding TotalSessionsCount}" FontSize="26" FontWeight="Bold" Margin="0,6,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardBorderStyle}" Margin="4,0,8,0">
+                    <StackPanel>
+                        <TextBlock Text="Sesi Berhasil" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                        <TextBlock Text="{Binding CompletedSessionsCount}" Foreground="{StaticResource StatusOnlineBrush}" FontSize="26" FontWeight="Bold" Margin="0,6,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardBorderStyle}" Margin="8,0,4,0">
+                    <StackPanel>
+                        <TextBlock Text="Ditolak / Gagal" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                        <TextBlock Text="{Binding RejectedOrFailedCount}" Foreground="{StaticResource StatusWarningBrush}" FontSize="26" FontWeight="Bold" Margin="0,6,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardBorderStyle}" Margin="12,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Total Durasi Remote" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                        <TextBlock Text="{Binding TotalDurationDisplay}" Foreground="{StaticResource AccentSkyBrush}" FontSize="24" FontWeight="Bold" Margin="0,6,0,0" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Connection History Table Card -->
+            <Border Style="{StaticResource CardBorderStyle}" Padding="0" Margin="0,0,0,20">
+                <StackPanel>
+                    <Grid Margin="20,18,20,14">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="Riwayat Koneksi (SQLite Lokal)" FontSize="16" FontWeight="SemiBold" />
+                                <TextBlock Text="Rekam jejak seluruh sesi masuk dan keluar lengkap dengan IP, pengguna, durasi, dan autentikasi."
+                                           Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,3,0,0" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Button Content="Ekspor CSV" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding ExportCsvCommand}" Padding="14,7" Margin="0,0,8,0" />
+                                <Button Content="Folder Log Serilog" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenLogFolderCommand}" Margin="0,0,8,0" />
+                                <Button Content="Muat Ulang" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding LoadCommand}" Margin="0,0,8,0" />
+                                <Button Content="Bersihkan" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ClearHistoryCommand}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Search & Filters -->
+                        <StackPanel Grid.Row="1" Orientation="Horizontal">
+                            <TextBox Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource ModernTextBoxStyle}"
+                                     Width="260" Height="34" FontSize="12.5"
+                                     ToolTip="Cari nama komputer, IP, pengguna, atau catatan"
+                                     Margin="0,0,10,0" />
+                            <ComboBox ItemsSource="{Binding DirectionFilters}"
+                                      SelectedItem="{Binding SelectedDirectionFilter}"
+                                      Width="165" Height="34" Margin="0,0,10,0" />
+                            <ComboBox ItemsSource="{Binding StatusFilters}"
+                                      SelectedItem="{Binding SelectedStatusFilter}"
+                                      Width="150" Height="34" />
+                        </StackPanel>
+                    </Grid>
+
+                    <DataGrid ItemsSource="{Binding Records}"
+                              Style="{StaticResource EnterpriseDataGridStyle}"
+                              MaxHeight="340"
+                              Visibility="{Binding HasNoRecords, Converter={StaticResource InverseBoolToVisibilityConverter}}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="WAKTU (LOKAL)" Binding="{Binding StartedLocalDisplay}" Width="145" />
+                            <DataGridTextColumn Header="PERANGKAT" Binding="{Binding RemoteDeviceName}" Width="1.1*" />
+                            <DataGridTextColumn Header="IP ADDRESS" Binding="{Binding RemoteIpAddress}" Width="115" />
+                            <DataGridTextColumn Header="PENGGUNA" Binding="{Binding LocalUser}" Width="95" />
+                            <DataGridTextColumn Header="ARAH" Binding="{Binding DirectionLabel}" Width="125" />
+                            <DataGridTextColumn Header="DURASI" Binding="{Binding DurationDisplay}" Width="80" />
+                            <DataGridTextColumn Header="STATUS" Binding="{Binding StatusLabel}" Width="95" />
+                            <DataGridTextColumn Header="CATATAN AUDIT" Binding="{Binding Notes}" Width="1.4*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <StackPanel Margin="24,34"
+                                HorizontalAlignment="Center"
+                                Visibility="{Binding HasNoRecords, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <Path Data="{StaticResource IconHistory}" Fill="{StaticResource TextMutedBrush}" Width="34" Height="34" Stretch="Uniform" HorizontalAlignment="Center" Margin="0,0,0,10" />
+                        <TextBlock Text="Belum ada riwayat koneksi yang cocok dengan filter" FontSize="14.5" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Activity & Security Audit Log Card -->
+            <Border Style="{StaticResource CardBorderStyle}" Padding="0">
+                <StackPanel>
+                    <StackPanel Margin="20,16,20,12">
+                        <TextBlock Text="Log Aktivitas &amp; Audit Keamanan" FontSize="15.5" FontWeight="SemiBold" />
+                        <TextBlock Text="Mencatat persetujuan/penolakan koneksi, perubahan keamanan, dan aktivitas sesi (tersimpan lokal bersama log Serilog)."
+                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,3,0,0" />
+                    </StackPanel>
+
+                    <DataGrid ItemsSource="{Binding ActivityLogs}"
+                              Style="{StaticResource EnterpriseDataGridStyle}"
+                              MaxHeight="280"
+                              Visibility="{Binding HasNoActivityLogs, Converter={StaticResource InverseBoolToVisibilityConverter}}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="WAKTU" Binding="{Binding TimestampLocalDisplay}" Width="125" />
+                            <DataGridTextColumn Header="KATEGORI" Binding="{Binding CategoryLabel}" Width="95" />
+                            <DataGridTextColumn Header="LEVEL" Binding="{Binding SeverityLabel}" Width="75" />
+                            <DataGridTextColumn Header="AKTOR" Binding="{Binding Actor}" Width="95" />
+                            <DataGridTextColumn Header="IP" Binding="{Binding RemoteIpAddress}" Width="110" />
+                            <DataGridTextColumn Header="AKTIVITAS" Binding="{Binding Summary}" Width="1.3*" />
+                            <DataGridTextColumn Header="DETAIL" Binding="{Binding Details}" Width="1.5*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <TextBlock Text="Belum ada log aktivitas tercatat."
+                               Foreground="{StaticResource TextMutedBrush}"
+                               FontSize="12.5"
+                               HorizontalAlignment="Center"
+                               Margin="20,26"
+                               Visibility="{Binding HasNoActivityLogs, Converter={StaticResource BoolToVisibilityConverter}}" />
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

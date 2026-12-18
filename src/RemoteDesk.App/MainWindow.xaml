@@ -1,0 +1,197 @@
+<Window x:Class="RemoteDesk.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="clr-namespace:RemoteDesk.Core.Models;assembly=RemoteDesk.Core"
+        Title="LDR (Local Device Remote)"
+        Width="1280"
+        Height="800"
+        MinWidth="1024"
+        MinHeight="680"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgDeepNavyBrush}">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="252" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Left Navigation Sidebar -->
+        <Border Grid.Column="0"
+                Background="{StaticResource BgSidebarBrush}"
+                BorderBrush="{StaticResource BorderSubtleBrush}"
+                BorderThickness="0,0,1,0">
+            <DockPanel>
+                <!-- Brand Header -->
+                <Border DockPanel.Dock="Top" Padding="20,22,20,18">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="38"
+                                Height="38"
+                                CornerRadius="10"
+                                Background="{StaticResource AccentBlueBrush}">
+                            <Path Data="{StaticResource IconLan}"
+                                  Fill="White"
+                                  Width="20"
+                                  Height="20"
+                                  Stretch="Uniform"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="LDR" FontSize="19" FontWeight="Bold" />
+                            <TextBlock Text="LOCAL DEVICE REMOTE"
+                                       Foreground="{StaticResource AccentSkyBrush}"
+                                       FontSize="10"
+                                       FontWeight="SemiBold" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Local Node Status Footer -->
+                <Border DockPanel.Dock="Bottom"
+                        Margin="12,12,12,16"
+                        Padding="14,12"
+                        Background="#0A1221"
+                        BorderBrush="{StaticResource BorderSubtleBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <Ellipse Width="8"
+                                     Height="8"
+                                     Fill="{Binding Dashboard.HostState, Converter={StaticResource HostStateToBrushConverter}}"
+                                     Margin="0,0,7,0"
+                                     VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Dashboard.LocalMachineName}"
+                                       FontSize="12.5"
+                                       FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <TextBlock Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5">
+                            <Run Text="LAN IP: " />
+                            <Run Text="{Binding Dashboard.LocalIpAddress, Mode=OneWay}" Foreground="{StaticResource AccentSkyBrush}" FontWeight="SemiBold" />
+                        </TextBlock>
+                        <TextBlock Text="Offline-first • Zero Cloud"
+                                   Foreground="{StaticResource TextMutedBrush}"
+                                   FontSize="10.5"
+                                   Margin="0,4,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <!-- 6 Menu Items -->
+                <StackPanel Margin="0,6,0,0">
+                    <TextBlock Text="NAVIGASI"
+                               Foreground="{StaticResource TextMutedBrush}"
+                               FontSize="10.5"
+                               FontWeight="SemiBold"
+                               Margin="22,6,0,8" />
+
+                    <RadioButton GroupName="SidebarNav"
+                                 Style="{StaticResource SidebarNavButtonStyle}"
+                                 IsChecked="{Binding SelectedSection, Mode=OneWay, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Dashboard}"
+                                 Command="{Binding NavigateCommand}"
+                                 CommandParameter="{x:Static models:NavigationSection.Dashboard}">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconDashboard}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Width="17" Height="17" Stretch="Uniform" Margin="0,0,12,0" />
+                            <TextBlock Text="Dashboard" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton GroupName="SidebarNav"
+                                 Style="{StaticResource SidebarNavButtonStyle}"
+                                 IsChecked="{Binding SelectedSection, Mode=OneWay, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Devices}"
+                                 Command="{Binding NavigateCommand}"
+                                 CommandParameter="{x:Static models:NavigationSection.Devices}">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconDevices}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Width="17" Height="17" Stretch="Uniform" Margin="0,0,12,0" />
+                            <TextBlock Text="Devices" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton GroupName="SidebarNav"
+                                 Style="{StaticResource SidebarNavButtonStyle}"
+                                 IsChecked="{Binding SelectedSection, Mode=OneWay, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=RemoteSessions}"
+                                 Command="{Binding NavigateCommand}"
+                                 CommandParameter="{x:Static models:NavigationSection.RemoteSessions}">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconRemoteSessions}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Width="17" Height="17" Stretch="Uniform" Margin="0,0,12,0" />
+                            <TextBlock Text="Remote Sessions" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton GroupName="SidebarNav"
+                                 Style="{StaticResource SidebarNavButtonStyle}"
+                                 IsChecked="{Binding SelectedSection, Mode=OneWay, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=FileTransfer}"
+                                 Command="{Binding NavigateCommand}"
+                                 CommandParameter="{x:Static models:NavigationSection.FileTransfer}">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconFileTransfer}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Width="17" Height="17" Stretch="Uniform" Margin="0,0,12,0" />
+                            <TextBlock Text="File Transfer" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton GroupName="SidebarNav"
+                                 Style="{StaticResource SidebarNavButtonStyle}"
+                                 IsChecked="{Binding SelectedSection, Mode=OneWay, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=ConnectionHistory}"
+                                 Command="{Binding NavigateCommand}"
+                                 CommandParameter="{x:Static models:NavigationSection.ConnectionHistory}">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconHistory}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Width="17" Height="17" Stretch="Uniform" Margin="0,0,12,0" />
+                            <TextBlock Text="Connection History" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton GroupName="SidebarNav"
+                                 Style="{StaticResource SidebarNavButtonStyle}"
+                                 IsChecked="{Binding SelectedSection, Mode=OneWay, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Settings}"
+                                 Command="{Binding NavigateCommand}"
+                                 CommandParameter="{x:Static models:NavigationSection.Settings}">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconSettings}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Width="17" Height="17" Stretch="Uniform" Margin="0,0,12,0" />
+                            <TextBlock Text="Settings" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Main Content Area -->
+        <DockPanel Grid.Column="1" Background="{StaticResource BgDeepNavyBrush}">
+            <!-- Top Page Header Bar -->
+            <Border DockPanel.Dock="Top"
+                    Background="#0C1526"
+                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="28,16">
+                <Grid>
+                    <StackPanel>
+                        <TextBlock Text="{Binding PageTitle}" FontSize="21" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding PageSubtitle}"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   FontSize="12.5"
+                                   Margin="0,3,0,0" />
+                    </StackPanel>
+
+                    <Border HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Background="{StaticResource BgSurfaceBrush}"
+                            BorderBrush="{StaticResource BorderSubtleBrush}"
+                            BorderThickness="1"
+                            CornerRadius="20"
+                            Padding="14,6">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse Width="8"
+                                     Height="8"
+                                     Fill="{Binding Dashboard.HostState, Converter={StaticResource HostStateToBrushConverter}}"
+                                     Margin="0,0,8,0" />
+                            <TextBlock Text="{Binding Dashboard.HostStatusText}" FontSize="12" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Active Section View -->
+            <ContentControl Content="{Binding CurrentPageViewModel}" />
+        </DockPanel>
+    </Grid>
+</Window>
